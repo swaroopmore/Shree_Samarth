@@ -1,0 +1,29 @@
+﻿# SSCA Backend Dependencies
+
+# Web framework
+fastapi>=0.170.0,<0.171.0
+uvicorn[standard]>=0.40.0
+
+# Database and ORM
+sqlalchemy>=2.0,<2.2
+pymysql>=1.1
+alembic>=1.14
+
+# Data validation and configuration
+pydantic>=2.12
+pydantic-settings>=2.7
+python-dotenv>=1.0
+email-validator>=2.2
+
+# Authentication foundation
+argon2-cffi>=23.1
+
+# File upload support
+python-multipart>=0.0.20
+
+# Testing
+pytest>=8.0
+httpx>=0.28
+
+# Code quality
+ruff>=0.14
