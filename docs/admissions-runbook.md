@@ -28,7 +28,8 @@ schema validation and persistent database rate counters: three new enquiries
 per email per 15-minute UTC window and 120 overall per window. Successful retries
 do not require a new rate slot. Rotating addresses and invalid traffic still need
 deployment-level abuse controls before launch. Counters store keyed hashes,
-not raw email addresses, and expired counters are cleared on later submissions.
+not raw email addresses. Expired counters are removed using the local maintenance
+command below; they are not counted in later windows.
 
 SQL parameter logging is disabled. Responses do not echo submitted personal data
 in errors, and enquiry responses request no caching. No email, WhatsApp, SMS or
@@ -91,6 +92,7 @@ In PowerShell at `C:\Projects\SSCA\backend`:
 $enquiryReference = Read-Host 'Paste an enquiry reference from the local list'
 & ./.venv/Scripts/python.exe -m app.enquiries show $enquiryReference
 & ./.venv/Scripts/python.exe -m app.enquiries update $enquiryReference --status contacted --actor 'Local operator' --note 'Follow-up recorded locally'
+& ./.venv/Scripts/python.exe -m app.enquiries prune-rate-counters
 ```
 
 `list` omits contact details. `show` displays contact details and history locally.
@@ -149,3 +151,4 @@ counters to expire normally. No external messages are sent.
 - Installed Next.js 16.5.3 documentation for pages, metadata and Route Handlers.
 - [Motion reduced-motion support](https://motion.dev/docs/react-use-reduced-motion)
 - [shadcn/ui manual setup](https://ui.shadcn.com/docs/installation/manual)
+- [Starlette TestClient and its current HTTPX2 requirement](https://www.starlette.io/testclient/)

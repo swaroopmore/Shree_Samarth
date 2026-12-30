@@ -2,59 +2,60 @@
 
 ## Working agreement
 
-The original requirements are preserved in `master-development-prompt.md`.
-The user has authorised direct implementation and verification by the coding agent,
-replacing the original requirement to wait for manual execution at every step.
-Retain the confirmed stack, feature priority and academy content restrictions.
+The [master requirements](master-development-prompt.md) remain the project scope.
+The latest user instruction authorises direct implementation and verification.
+Keep the confirmed stack, module order and academy content restrictions.
 
-## Baseline audit
+## Completed foundation
 
-- [x] Next.js, TypeScript and Tailwind application scaffold.
-- [x] FastAPI application and three GET endpoints: `/`, `/health`, `/health/database`.
-- [x] Environment-based configuration and SQLAlchemy MySQL engine/session setup.
-- [x] Alembic environment configured.
-- [x] User, Role and many-to-many association models written.
-- [x] Two endpoint tests written.
-- [ ] Verify MySQL availability and actual schema.
-- [ ] Create and verify migration revisions.
-- [x] Existing backend tests pass: 2 passed; sandbox restrictions required an outside-sandbox run.
-- [ ] Fix database health endpoint to return a failure HTTP status on connection failure.
+- [x] Next.js / TypeScript / Tailwind frontend and FastAPI backend.
+- [x] Environment-based MySQL configuration and SQLAlchemy sessions.
+- [x] Verified local MySQL availability; the database was empty before migration.
+- [x] User, Role and association models preserved; only import order was tidied.
+- [x] Applied Alembic revisions 0001 (identity) and 0002 (enquiries).
+- [x] Alembic schema consistency check: no outstanding changes.
+- [x] Database health returns 503 when disconnected.
+- [x] SQL parameter logging disabled for contact-data protection.
 
-No authentication or business APIs existed at the baseline. A model does not count as an implemented API.
-Existing uncommitted model and environment-example changes belong to the user and are preserved.
+## Current milestone: public website and local enquiry workflow
 
-## Current milestone: public website draft
+- [x] All eleven required public pages, shared header/footer and mobile navigation.
+- [x] Required homepage section order and provisional green/gold/ivory visual design.
+- [x] Typed content catalogue; explicit unknown-content/photo placeholders.
+- [x] Both branches in a combined locations experience.
+- [x] Page titles/descriptions, skip link, focus styles and reduced-motion support.
+- [x] Explicit routes; unknown and nested URLs return HTTP 404.
+- [x] Preview noindex metadata and restrictive robots policy.
+- [x] Admission form with adult contact consent and an enquiry privacy notice.
+- [x] Real Next.js → FastAPI → MySQL persistence and saved-reference receipt.
+- [x] Bounded requests, validation, honeypot and persistent submission limits.
+- [x] Duplicate-safe retries, including simultaneous requests against MySQL.
+- [x] No public enquiry reads, no automatic accounts or registration.
+- [x] Local operator listing, contact-detail lookup and follow-up history.
+- [x] Local setup script creates server-only secrets in ignored files.
+- [x] Locally owned shadcn/ui-style Radix button and pinned Motion dependency.
+- [x] Production build, frontend lint and backend lint pass.
+- [x] Isolated backend tests and full synthetic MySQL workflow pass.
+- [x] 19 backend tests pass without warnings; dependency consistency check passes.
+- [x] Synthetic integration enquiry records removed after verification.
+- [x] [Runbook](admissions-runbook.md) documents setup, operation and tests.
+- [ ] Desktop/mobile browser visual and interaction review: browser attachment failed
+      and the subsequent UI tool call was aborted; no visual pass is claimed.
+- [ ] Academy-approved real content, photographs, branding and contact details.
+- [ ] Approved privacy/retention process and assigned enquiry follow-up owner.
 
-- [x] Replace starter homepage with academy identity and required section order.
-- [x] Shared desktop/mobile navigation and footer.
-- [x] Home, About, Coaches, Programmes, Facilities, Locations, Achievements,
-      Gallery, Matches, Admissions and Contact routes.
-- [x] Shared content catalogue for easy replacement of provisional information.
-- [x] Combined locations experience for the two confirmed branches.
-- [x] Enquiry → trial → registration journey explained.
-- [x] Explicitly labelled photograph and content placeholders.
-- [x] Page metadata, skip link, keyboard focus styles and reduced-motion support.
-- [x] Preview pages request no search indexing until approved for publication.
-- [x] Production build, ESLint and standalone TypeScript check pass.
-- [x] All eleven public pages return HTTP 200 and include the main content landmark.
-- [ ] Resolve unknown dynamic URLs returning streamed HTTP 200 instead of HTTP 404.
-- [ ] Visually verify desktop and mobile layouts.
-- [ ] Add working enquiry persistence, validation and staff follow-up workflow.
-- [ ] Add shadcn/ui and Motion when interactive features require them.
-- [ ] Replace provisional branding and content with approved academy assets.
+The local functionality is implemented and HTTP-tested. It is not a public
+production launch. Staff follow-up currently uses a trusted local operator tool;
+an authenticated portal belongs to the next milestone. No external notifications
+are sent, and no final admission approval rule is assumed.
 
-The website is a draft, not a completed production deliverable. No enquiry form
-pretends to submit data. No contact information, coach details, facilities,
-achievements, schedules or fees have been invented.
+## Next milestones
 
-## Subsequent milestones
-
-1. Finish public website verification and enquiry workflow.
-2. Authentication and user management, including a documented browser token-storage design.
+1. Complete browser review and academy content/launch prerequisites.
+2. Authentication and staff portal: explain browser token storage first, then
+   implement JWT sessions, revocation, RBAC and verified operator identity.
 3. Academy management.
-4. Match intelligence and permanent source archive.
-5. Deterministic cricket analytics.
-6. Gemini intelligence with coach approval and report versions.
-7. Notifications, quality assurance and AWS deployment.
+4. Match intelligence, deterministic analytics and reviewed AI reports.
+5. Notifications, security/quality work and AWS deployment.
 
-Live cricket remains deferred. No production deployment or paid integration is configured.
+Live cricket remains deferred. No production deployment or paid integration was performed.

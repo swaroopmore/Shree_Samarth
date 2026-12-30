@@ -7,10 +7,15 @@ import argparse
 import json
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.database import SessionLocal
-from app.models.admissions import AdmissionEnquiry, EnquiryEvent, utc_now
+from app.models.admissions import (
+    AdmissionEnquiry,
+    EnquiryEvent,
+    EnquiryRateBucket,
+    utc_now,
+)
 
 STATUSES = ("new", "contacted", "trial_scheduled", "trial_completed", "closed")
 
@@ -48,6 +53,10 @@ def update_status(db, reference: str, status: str, actor: str, note: str):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser(
+        "prune-rate-counters",
+        help="Remove expired, pseudonymous spam-prevention counters",
+    )
     listing = commands.add_parser(
         "list", help="List references without contact information"
     )
@@ -70,7 +79,15 @@ def main():
     )
     args = parser.parse_args()
     with SessionLocal() as db:
-        if args.command == "list":
+        if args.command == "prune-rate-counters":
+            result = db.execute(
+                delete(EnquiryRateBucket).where(
+                    EnquiryRateBucket.expires_at < utc_now()
+                )
+            )
+            db.commit()
+            print(f"Removed {result.rowcount} expired rate counters.")
+        elif args.command == "list":
             if not 1 <= args.limit <= 100:
                 parser.error("Limit must be between 1 and 100")
             query = (

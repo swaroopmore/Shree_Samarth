@@ -84,6 +84,7 @@ def test_persistence_receipt_and_idempotent_retry(context):
         {"phone": "hello"},
         {"preferred_branch": "Invented branch"},
         {"adult_contact_consent": False},
+        {"adult_contact_consent": 1},
         {"message": "x" * 1001},
         {"website": "spam"},
         {"unexpected": "field"},

@@ -8,7 +8,7 @@ class AdmissionRequestLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] != "/api/v1/admissions/enquiries":
+        if scope["type"] != "http" or not (scope["path"] == "/api/v1/admissions/enquiries" or scope["path"].startswith("/api/v1/staff/")):
             return await self.app(scope, receive, send)
 
         async def no_store(message):
@@ -24,7 +24,7 @@ class AdmissionRequestLimit:
                 }
             await send(message)
 
-        if scope["method"] != "POST":
+        if scope["method"] not in ("POST", "PATCH", "PUT"):
             return await self.app(scope, receive, no_store)
         chunks = []
         size = 0

@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     DB_USER: str
     DB_PASSWORD: str
     ADMISSIONS_GATEWAY_KEY: SecretStr = SecretStr("")
+    STAFF_GATEWAY_KEY: SecretStr = SecretStr("")
+    JWT_SECRET_KEY: SecretStr = SecretStr("")
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

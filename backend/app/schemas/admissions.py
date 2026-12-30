@@ -18,6 +18,13 @@ class EnquiryCreate(BaseModel):
     adult_contact_consent: Literal[True]
     website: str = Field(default="", max_length=0, description="Leave this field empty")
 
+    @field_validator("adult_contact_consent", mode="before")
+    @classmethod
+    def explicit_consent(cls, value):
+        if value is not True:
+            raise ValueError("Please explicitly confirm adult contact consent")
+        return value
+
     @field_validator("contact_name", "message")
     @classmethod
     def readable_text(cls, value: str) -> str:

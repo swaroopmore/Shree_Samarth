@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { navigation, pages } from "@/lib/academy";
+import { MobileNavigation } from "@/components/mobile-navigation";
 export function SiteHeader() {
   return (
     <header>
@@ -26,18 +27,7 @@ export function SiteHeader() {
         <Link className="button header-cta" href="/admissions">
           Join the academy ↗
         </Link>
-        <details className="mobile-nav">
-          <summary>Menu</summary>
-          <nav aria-label="Mobile navigation">
-            {navigation.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-            <Link href="/admissions">Admissions</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
-        </details>
+        <MobileNavigation />
       </div>
     </header>
   );

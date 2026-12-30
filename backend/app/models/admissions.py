@@ -33,6 +33,7 @@ class AdmissionEnquiry(Base):
     consent_version: Mapped[str] = mapped_column(String(32), default="enquiry-v1")
     consent_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
     status: Mapped[str] = mapped_column(String(24), default="new")
+    version: Mapped[int] = mapped_column(default=1, server_default="1")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
@@ -45,6 +46,7 @@ class EnquiryEvent(Base):
         ForeignKey("admission_enquiries.reference", ondelete="CASCADE"), index=True
     )
     actor: Mapped[str] = mapped_column(String(100))
+    actor_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     previous_status: Mapped[str | None] = mapped_column(String(24))
     status: Mapped[str] = mapped_column(String(24))
     note: Mapped[str] = mapped_column(Text)

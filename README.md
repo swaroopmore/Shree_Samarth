@@ -24,4 +24,13 @@ match intelligence, cricket analytics and AI-powered reporting.
 
 ## Development Status
 
-Phase 0 - Environment and Project Setup.
+Public website and admission enquiry functionality are implemented for local
+preview. Academy content and public-launch approvals remain pending.
+
+See [development progress](docs/progress.md), the
+[admission enquiry runbook](docs/admissions-runbook.md), and the
+[original master requirements](docs/master-development-prompt.md).
+
+The admission flow saves enquiries independently of player registration, returns
+a reference, and supports local staff follow-up with history. No public enquiry
+list is exposed and no external notifications are sent.

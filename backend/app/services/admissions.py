@@ -6,7 +6,9 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import delete, select, update
+from sqlalchemy import select, update
+from sqlalchemy.dialects.mysql import insert as mysql_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -25,17 +27,23 @@ def take_rate_slot(db: Session, label: str, limit: int, now: int) -> None:
         hashlib.sha256,
     ).hexdigest()
     window = now // WINDOW_SECONDS
-    expires = datetime.fromtimestamp(
-        (window + 1) * WINDOW_SECONDS, UTC
-    ).replace(tzinfo=None)
-    try:
-        with db.begin_nested():
-            db.add(
-                EnquiryRateBucket(key=key, window=window, count=0, expires_at=expires)
-            )
-            db.flush()
-    except IntegrityError:
-        pass  # Another request has already created the current window.
+    expires = datetime.fromtimestamp((window + 1) * WINDOW_SECONDS, UTC).replace(
+        tzinfo=None
+    )
+    values = {"key": key, "window": window, "count": 0, "expires_at": expires}
+    if db.get_bind().dialect.name == "mysql":
+        # Acquire an exclusive lock directly. An INSERT catching duplicate-key
+        # errors can acquire shared locks that deadlock during the later UPDATE.
+        db.execute(
+            mysql_insert(EnquiryRateBucket)
+            .values(**values)
+            .on_duplicate_key_update(count=EnquiryRateBucket.count)
+        )
+    else:
+        # SQLite is used only by the isolated test suite.
+        db.execute(
+            sqlite_insert(EnquiryRateBucket).values(**values).on_conflict_do_nothing()
+        )
     result = db.execute(
         update(EnquiryRateBucket)
         .where(
@@ -79,12 +87,8 @@ def save_enquiry(db: Session, payload: EnquiryCreate) -> AdmissionEnquiry:
         return existing
 
     now = int(time.time())
-    db.execute(
-        delete(EnquiryRateBucket).where(
-            EnquiryRateBucket.expires_at
-            < datetime.now(UTC).replace(tzinfo=None)
-        )
-    )
+    # Expired counter cleanup belongs in the operator command, not this write
+    # transaction: range deletes can introduce MySQL next-key lock contention.
     take_rate_slot(db, "all-enquiries", 120, now)
     take_rate_slot(db, f"email:{values['email']}", 3, now)
     enquiry = AdmissionEnquiry(

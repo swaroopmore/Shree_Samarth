@@ -7,6 +7,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.admissions import router as admissions_router
+from app.api.auth import router as auth_router
+from app.api.staff import router as staff_router
 from app.core.config import settings
 from app.core.database import engine
 from app.core.http import AdmissionRequestLimit
@@ -17,7 +19,14 @@ app = FastAPI(
     version="1.0.0",
 )
 app.include_router(admissions_router)
+app.include_router(auth_router)
+app.include_router(staff_router)
 app.add_middleware(AdmissionRequestLimit)
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_error(request: Request, exc: SQLAlchemyError):
+    return JSONResponse(status_code=503, content={"detail": "The service is temporarily unavailable. Please retry."}, headers={"Cache-Control": "no-store"})
 
 
 @app.exception_handler(RequestValidationError)

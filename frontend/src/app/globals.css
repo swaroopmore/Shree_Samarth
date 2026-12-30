@@ -538,6 +538,20 @@ footer h2 {
   border-top: 1px solid var(--line);
   scroll-margin-top: 30px;
 }
+input:not([type="checkbox"]),
+select,
+textarea {
+  font-size: 16px;
+}
+.mobile-nav nav {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.mobile-nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .enquiry-section h2 {
   font-size: clamp(2rem, 3vw, 3.2rem);
 }
