@@ -16,38 +16,7 @@ from app.models.admissions import (
     EnquiryRateBucket,
     utc_now,
 )
-
-STATUSES = ("new", "contacted", "trial_scheduled", "trial_completed", "closed")
-
-
-def update_status(db, reference: str, status: str, actor: str, note: str):
-    enquiry = db.scalar(
-        select(AdmissionEnquiry)
-        .where(AdmissionEnquiry.reference == reference)
-        .with_for_update()
-    )
-    if enquiry is None:
-        raise ValueError("Enquiry not found")
-    if (
-        status not in STATUSES
-        or not 2 <= len(actor.strip()) <= 100
-        or not 3 <= len(note.strip()) <= 1000
-    ):
-        raise ValueError(
-            "Use a valid status, operator name (2–100 characters) and note (3–1000 characters)"
-        )
-    db.add(
-        EnquiryEvent(
-            enquiry_reference=reference,
-            actor=actor.strip(),
-            previous_status=enquiry.status,
-            status=status,
-            note=note.strip(),
-        )
-    )
-    enquiry.status = status
-    enquiry.updated_at = utc_now()
-    db.commit()
+from app.services.enquiry_management import STATUSES, update_status
 
 
 def main():
@@ -152,7 +121,7 @@ def main():
                 update_status(
                     db, str(args.reference), args.status, args.actor, args.note
                 )
-            except ValueError as exc:
+            except (ValueError, LookupError) as exc:
                 parser.exit(1, f"{exc}\n")
             print("Follow-up saved. No player account was created.")
 

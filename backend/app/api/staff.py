@@ -11,34 +11,102 @@ from app.models import AdmissionEnquiry, EnquiryEvent
 from app.schemas.auth import EnquiryUpdate
 from app.services.enquiry_management import EnquiryConflict, update_status
 
-router = APIRouter(prefix="/api/v1/staff/enquiries", tags=["Staff enquiries"], dependencies=[Depends(require_staff_gateway)])
+router = APIRouter(
+    prefix="/api/v1/staff/enquiries",
+    tags=["Staff enquiries"],
+    dependencies=[Depends(require_staff_gateway)],
+)
 
 
 def summary(item):
-    return {"reference": item.reference, "contact_name": item.contact_name, "preferred_branch": item.preferred_branch, "status": item.status, "version": item.version, "created_at": item.created_at.isoformat(), "updated_at": item.updated_at.isoformat()}
+    return {
+        "reference": item.reference,
+        "contact_name": item.contact_name,
+        "preferred_branch": item.preferred_branch,
+        "status": item.status,
+        "version": item.version,
+        "created_at": item.created_at.isoformat(),
+        "updated_at": item.updated_at.isoformat(),
+    }
 
 
 def details(db, item):
-    events = db.scalars(select(EnquiryEvent).where(EnquiryEvent.enquiry_reference == item.reference).order_by(EnquiryEvent.id))
-    return {**summary(item), "email": item.email, "phone": item.phone, "message": item.message, "consent_version": item.consent_version, "consent_at": item.consent_at.isoformat(), "history": [{"id": event.id, "actor": event.actor, "actor_user_id": event.actor_user_id, "previous_status": event.previous_status, "status": event.status, "note": event.note, "created_at": event.created_at.isoformat()} for event in events]}
+    events = db.scalars(
+        select(EnquiryEvent)
+        .where(EnquiryEvent.enquiry_reference == item.reference)
+        .order_by(EnquiryEvent.id)
+    )
+    return {
+        **summary(item),
+        "email": item.email,
+        "phone": item.phone,
+        "message": item.message,
+        "consent_version": item.consent_version,
+        "consent_at": item.consent_at.isoformat(),
+        "history": [
+            {
+                "id": event.id,
+                "actor": event.actor,
+                "actor_user_id": event.actor_user_id,
+                "previous_status": event.previous_status,
+                "status": event.status,
+                "note": event.note,
+                "created_at": event.created_at.isoformat(),
+            }
+            for event in events
+        ],
+    }
 
 
 @router.get("")
-def listing(db: Annotated[Session, Depends(get_db)], staff=Depends(current_staff), status: Literal["new", "contacted", "trial_scheduled", "trial_completed", "closed"] | None = None, branch: Literal["Jogging Track, Savedi", "Wadia Park", "Not sure yet"] | None = None, q: Annotated[str, Query(max_length=100)] = "", page: Annotated[int, Query(ge=1, le=10000)] = 1, limit: Annotated[int, Query(ge=1, le=50)] = 20):
+def listing(
+    db: Annotated[Session, Depends(get_db)],
+    staff: Annotated[tuple, Depends(current_staff)],
+    status: Literal["new", "contacted", "trial_scheduled", "trial_completed", "closed"]
+    | None = None,
+    branch: Literal["Jogging Track, Savedi", "Wadia Park", "Not sure yet"]
+    | None = None,
+    q: Annotated[str, Query(max_length=100)] = "",
+    page: Annotated[int, Query(ge=1, le=10000)] = 1,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+):
     filters = []
     if status:
         filters.append(AdmissionEnquiry.status == status)
     if branch:
         filters.append(AdmissionEnquiry.preferred_branch == branch)
     if q.strip():
-        filters.append(or_(AdmissionEnquiry.contact_name.contains(q.strip(), autoescape=True), AdmissionEnquiry.email.contains(q.strip(), autoescape=True), AdmissionEnquiry.reference.contains(q.strip(), autoescape=True)))
-    total = db.scalar(select(func.count()).select_from(AdmissionEnquiry).where(*filters))
-    rows = db.scalars(select(AdmissionEnquiry).where(*filters).order_by(AdmissionEnquiry.created_at.desc(), AdmissionEnquiry.reference).offset((page - 1) * limit).limit(limit))
-    return {"items": [summary(item) for item in rows], "total": total, "page": page, "limit": limit}
+        filters.append(
+            or_(
+                AdmissionEnquiry.contact_name.contains(q.strip(), autoescape=True),
+                AdmissionEnquiry.email.contains(q.strip(), autoescape=True),
+                AdmissionEnquiry.reference.contains(q.strip(), autoescape=True),
+            )
+        )
+    total = db.scalar(
+        select(func.count()).select_from(AdmissionEnquiry).where(*filters)
+    )
+    rows = db.scalars(
+        select(AdmissionEnquiry)
+        .where(*filters)
+        .order_by(AdmissionEnquiry.created_at.desc(), AdmissionEnquiry.reference)
+        .offset((page - 1) * limit)
+        .limit(limit)
+    )
+    return {
+        "items": [summary(item) for item in rows],
+        "total": total,
+        "page": page,
+        "limit": limit,
+    }
 
 
 @router.get("/{reference}")
-def detail(reference: UUID, db: Annotated[Session, Depends(get_db)], staff=Depends(current_staff)):
+def detail(
+    reference: UUID,
+    db: Annotated[Session, Depends(get_db)],
+    staff: Annotated[tuple, Depends(current_staff)],
+):
     item = db.get(AdmissionEnquiry, str(reference))
     if not item:
         raise HTTPException(404, "Enquiry not found.")
@@ -46,9 +114,22 @@ def detail(reference: UUID, db: Annotated[Session, Depends(get_db)], staff=Depen
 
 
 @router.patch("/{reference}")
-def follow_up(reference: UUID, payload: EnquiryUpdate, db: Annotated[Session, Depends(get_db)], staff=Depends(csrf_staff)):
+def follow_up(
+    reference: UUID,
+    payload: EnquiryUpdate,
+    db: Annotated[Session, Depends(get_db)],
+    staff: Annotated[tuple, Depends(csrf_staff)],
+):
     try:
-        item = update_status(db, str(reference), payload.status, staff[0].username, payload.note, actor_user_id=staff[0].id, expected_version=payload.version)
+        item = update_status(
+            db,
+            str(reference),
+            payload.status,
+            staff[0].username,
+            payload.note,
+            actor_user_id=staff[0].id,
+            expected_version=payload.version,
+        )
         return details(db, item)
     except EnquiryConflict as exc:
         raise HTTPException(409, str(exc)) from None

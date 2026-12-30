@@ -46,7 +46,9 @@ class EnquiryEvent(Base):
         ForeignKey("admission_enquiries.reference", ondelete="CASCADE"), index=True
     )
     actor: Mapped[str] = mapped_column(String(100))
-    actor_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    actor_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
     previous_status: Mapped[str | None] = mapped_column(String(24))
     status: Mapped[str] = mapped_column(String(24))
     note: Mapped[str] = mapped_column(Text)

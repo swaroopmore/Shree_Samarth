@@ -722,6 +722,7 @@ form .consent {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+.staff-placeholder { display:none; }
   *,
   *::before,
   *::after {

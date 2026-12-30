@@ -26,7 +26,11 @@ app.add_middleware(AdmissionRequestLimit)
 
 @app.exception_handler(SQLAlchemyError)
 async def database_error(request: Request, exc: SQLAlchemyError):
-    return JSONResponse(status_code=503, content={"detail": "The service is temporarily unavailable. Please retry."}, headers={"Cache-Control": "no-store"})
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "The service is temporarily unavailable. Please retry."},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.exception_handler(RequestValidationError)

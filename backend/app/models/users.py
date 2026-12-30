@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, String, func
@@ -33,7 +32,9 @@ class User(Base):
         default=True,
         nullable=False,
     )
-    can_manage_enquiries: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
+    can_manage_enquiries: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="0", nullable=False
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
