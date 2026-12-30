@@ -1,8 +1,7 @@
-
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
 
 # Project root directory: C:\Projects\SSCA
 BASE_DIR = Path(__file__).resolve().parents[3]
@@ -20,6 +19,7 @@ class Settings(BaseSettings):
     DB_NAME: str
     DB_USER: str
     DB_PASSWORD: str
+    ADMISSIONS_GATEWAY_KEY: SecretStr = SecretStr("")
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
@@ -32,7 +32,7 @@ class Settings(BaseSettings):
 settings = Settings()
 
 
-#What does this file do?
+# What does this file do?
 # - Reads values from the root .env file.
 # - Validates the configuration.
 # - Makes the settings available throughout the backend.

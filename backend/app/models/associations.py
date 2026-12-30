@@ -1,10 +1,9 @@
 
 #This file stores the many-to-many relationship between users and roles.
 
-from sqlalchemy import Table, Column, ForeignKey
+from sqlalchemy import Column, ForeignKey, Table
 
 from app.core.database import Base
-
 
 # Connects users with their assigned roles.
 # A user can have multiple roles.

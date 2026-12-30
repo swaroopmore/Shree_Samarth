@@ -1,69 +1,187 @@
-import Image from "next/image";
-
+import Link from "next/link";
+import { branches } from "@/lib/academy";
+import { AdmissionSteps, Heading, PhotoPlaceholder } from "@/components/site";
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <>
+      <section className="shell hero">
+        <div>
+          <p className="eyebrow">
+            Ahilyanagar, Maharashtra · Two branches. One identity.
+          </p>
+          <h1>
+            A game to love.
+            <br />
+            <em>A character to build.</em>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="hero-description">
+            Shri Samarth Cricket Academy. A place for the next chapter of your
+            cricket journey.
+          </p>
+          <div className="actions">
+            <Link className="button" href="/admissions">
+              Start your journey ↗
+            </Link>
+            <Link className="text-link" href="/locations">
+              Explore our branches →
+            </Link>
+          </div>
+          <p className="small-note">
+            Jogging Track, Savedi &nbsp; / &nbsp; Wadia Park
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <PhotoPlaceholder label="The academy, in action" hero />
+      </section>
+      <div className="statement">
+        <div className="shell">
+          Building cricketers. Developing character. Creating champions.
         </div>
-      </main>
-    </div>
+      </div>
+      <section className="shell section split">
+        <Heading
+          number="01"
+          label="Our academy"
+          title="More than the score on the board."
+        />
+        <div>
+          <p className="large-copy">
+            Cricket is the beginning. The ambition goes beyond the boundary.
+          </p>
+          <p>
+            Discover Shri Samarth Cricket Academy in Ahilyanagar, with branches
+            at Jogging Track, Savedi and Wadia Park.
+          </p>
+          <p className="small-note">
+            Our academy story and leadership details will be published after
+            confirmation.
+          </p>
+          <Link className="text-link" href="/about">
+            Get to know SSCA →
+          </Link>
+        </div>
+      </section>
+      <section className="section tinted">
+        <div className="shell">
+          <Heading
+            number="02"
+            label="Training programmes"
+            title="Find your starting point."
+          />
+          <div className="cards">
+            {[
+              "Explore the game",
+              "Develop your skills",
+              "Prepare for the next level",
+            ].map((title, index) => (
+              <article className="card" key={title}>
+                <span className="card-number">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>
+                  Programme information, age eligibility and schedules are
+                  awaiting academy confirmation.
+                </p>
+                <span className="tag">Programme preview</span>
+              </article>
+            ))}
+          </div>
+          <Link className="text-link" href="/programmes">
+            Training programme updates →
+          </Link>
+        </div>
+      </section>
+      <section className="shell section split">
+        <Heading
+          number="03"
+          label="The coaching team"
+          title="The people behind the progress."
+        />
+        <div>
+          <p className="large-copy">Meet the team behind SSCA.</p>
+          <p>
+            Verified coach profiles, qualifications and photographs will appear
+            here once approved by the academy.
+          </p>
+          <Link className="text-link" href="/coaches">
+            Coaching team →
+          </Link>
+        </div>
+      </section>
+      <section className="section green">
+        <div className="shell">
+          <Heading
+            number="04"
+            label="Our locations"
+            title="Your cricket. Your corner of the city."
+          />
+          <div className="branches">
+            {branches.map((branch, index) => (
+              <article className="branch" key={branch}>
+                <p className="eyebrow">Ahilyanagar · Branch 0{index + 1}</p>
+                <h3>{branch}</h3>
+                <p>
+                  Exact address, training timings and directions will be added
+                  after verification.
+                </p>
+                <Link className="text-link" href="/locations">
+                  Explore location →
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="shell section split">
+        <Heading
+          number="05"
+          label="Achievements & player stories"
+          title="Every journey has a story."
+        />
+        <div>
+          <p className="large-copy">A space for the moments that matter.</p>
+          <p>
+            Verified player achievements and approved stories are coming here.
+            Records will be published after academy confirmation.
+          </p>
+          <Link className="text-link" href="/achievements">
+            Player stories →
+          </Link>
+        </div>
+      </section>
+      <section className="shell section">
+        <Heading
+          number="06"
+          label="Inside SSCA"
+          title="Life beyond the boundary."
+        />
+        <div className="gallery">
+          {["Training days", "The team spirit", "Match-day moments"].map(
+            (label) => (
+              <PhotoPlaceholder key={label} label={label} />
+            ),
+          )}
+        </div>
+        <Link className="text-link" href="/gallery">
+          View the gallery →
+        </Link>
+      </section>
+      <section className="section tinted">
+        <div className="shell">
+          <Heading
+            number="07"
+            label="Take the first step"
+            title="Your next innings starts here."
+          />
+          <AdmissionSteps />
+          <div className="actions">
+            <Link className="button" href="/admissions">
+              Explore admissions ↗
+            </Link>
+            <Link className="text-link" href="/contact">
+              Contact information →
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

@@ -1,10 +1,8 @@
-
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from sqlalchemy.engine import URL
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
-
 
 # Build the MySQL connection URL safely
 DATABASE_URL = URL.create(
@@ -21,7 +19,10 @@ DATABASE_URL = URL.create(
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    echo=settings.DEBUG,
+    # Enquiry contact information must never appear in SQL logs.
+    echo=False,
+    hide_parameters=True,
+    connect_args={"connect_timeout": 5},
 )
 
 

@@ -1,19 +1,38 @@
-﻿
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.admissions import router as admissions_router
 from app.core.config import settings
 from app.core.database import engine
-
+from app.core.http import AdmissionRequestLimit
 
 app = FastAPI(
     title=settings.APP_NAME + " API",
     description="Backend API for Shri Samarth Cricket Academy",
     version="1.0.0",
 )
+app.include_router(admissions_router)
+app.add_middleware(AdmissionRequestLimit)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    # Do not echo submitted contact data in validation responses.
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": [
+                {"loc": list(error["loc"]), "msg": error["msg"], "type": error["type"]}
+                for error in exc.errors()
+            ]
+        },
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/", tags=["General"])
@@ -30,7 +49,7 @@ def health_check():
     return {
         "status": "healthy",
         "application": "SSCA API",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
     }
 
 
@@ -47,7 +66,10 @@ def database_health_check():
         }
 
     except SQLAlchemyError:
-        return {
-            "status": "disconnected",
-            "message": "Could not connect to MySQL",
-        }
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "disconnected",
+                "message": "Could not connect to MySQL",
+            },
+        )
