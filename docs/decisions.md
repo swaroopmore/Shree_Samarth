@@ -23,6 +23,14 @@
 
 ## Important Rules
 
+- Staff authentication uses host-only HttpOnly access/refresh cookies through
+  Next.js, plus same-origin and session-bound CSRF validation. No tokens in localStorage.
+- Refresh tokens are opaque and hashed at rest. Rotation preserves absolute expiry;
+  consumed-token reuse revokes the session. JWT permissions are rechecked in MySQL.
+- Enquiry permissions are admin or explicitly delegated coach access; players are denied.
+- Staff enquiry changes record the authenticated user ID and require the latest version.
+- Real owner/staff passwords are chosen through local hidden prompts, not supplied in chat.
+
 - Continue directly in the shared workspace under the user's latest authorisation;
   explain milestones instead of waiting for manual execution after every command.
 - Public website enquiry data is separate from player registration and user accounts.

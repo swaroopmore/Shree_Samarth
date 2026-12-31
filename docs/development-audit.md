@@ -58,15 +58,37 @@ lock directly. Expired-counter cleanup is a separate local maintenance operation
 
 ## Honest remaining limits
 
-Browser attachment failed and a subsequent UI call was aborted. Desktop/mobile
-visual review and actual browser interaction are not marked passed. HTTP checks
-and responsive CSS are not a substitute for that review.
+### Staff authentication update
+
+Migration 0003 adds hashed rotating refresh sessions, consumed-token history,
+auth audit events, explicit coach enquiry access, verified enquiry actors and
+optimistic update versions. FastAPI enforces current permissions and revocation;
+Next.js stores access and refresh tokens in HttpOnly cookies and strips them from
+browser JSON. The staff portal supports enquiry search, detail, history, updates
+and own-session management. The local account tool uses hidden password prompts.
+
+36 isolated tests, the production build and lint pass. A real MySQL HTTP test
+through the cookie gateway passed and removed its synthetic user/data afterwards.
+The browser is now available: mobile and desktop sign-in layouts were reviewed.
+A further request to create an admin fixture for signed-in UI testing was rejected
+by automatic approval review because it grants privileged database access without
+specific user approval for that account. No account was created by that rejected
+operation. That remaining browser test requires explicit approval.
+
+See [the authentication design](authentication-and-staff-portal.md) for the current
+API inventory and setup; the baseline inventory above describes the prior milestone.
+
+The original browser attachment failure was resolved during the authentication
+milestone. Desktop/mobile sign-in layout, invalid-login handling and unauthenticated
+portal redirection were checked in the browser. Signed-in interaction still needs
+the specifically authorised fixture noted above. Other public-page visual review
+is not claimed complete. HTTP checks do not replace visual review.
 
 Academy assets, contacts, schedules, programme details, fees and approval rules
 remain unverified. The local preview asks for synthetic test data until the
 academy approves contact/privacy/retention arrangements. The website still
-requests no indexing. This milestone does not configure HTTPS hosting, backups,
-monitoring, notifications, authentication, AI or public deployment.
+requests no indexing. Local staff authentication is implemented; HTTPS hosting,
+backups, monitoring, notifications, AI and public deployment remain unconfigured.
 
 The existing ESLint 10 toolchain is retained and pinned. Some transitive Next.js
 lint plugins still declare older peer ranges; lint passes and npm reported no

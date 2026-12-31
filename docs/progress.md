@@ -45,15 +45,45 @@ Keep the confirmed stack, module order and academy content restrictions.
 - [ ] Approved privacy/retention process and assigned enquiry follow-up owner.
 
 The local functionality is implemented and HTTP-tested. It is not a public
-production launch. Staff follow-up currently uses a trusted local operator tool;
-an authenticated portal belongs to the next milestone. No external notifications
-are sent, and no final admission approval rule is assumed.
+production launch. Staff follow-up now supports the authenticated portal described
+below; the local operator tool remains for trusted maintenance. No external
+notifications are sent, and no final admission approval rule is assumed.
+
+## Authentication and staff portal
+
+- [x] Explained and documented secure browser token storage before implementation.
+- [x] Argon2id passphrases and signed, short-lived JWT access tokens.
+- [x] HttpOnly access/refresh cookies; separate session-bound CSRF token.
+- [x] Refresh rotation, consumed-token reuse detection and absolute expiry.
+- [x] Logout, own-session listing/revocation and sign-out everywhere.
+- [x] Database-backed active-user, session and enquiry permission checks.
+- [x] Admin access and explicitly delegated coach access; player access denied.
+- [x] Authenticated enquiry search, filters, pagination, details and follow-ups.
+- [x] Verified operator IDs and version-checked updates with HTTP 409 conflicts.
+- [x] Local hidden-prompt account creation, password reset and deactivation tools.
+- [x] Additive migration 0003 applied and schema consistency checked.
+- [x] 36 backend tests pass, including security/permission regression cases.
+- [x] Production build and frontend/backend lint pass.
+- [x] Real MySQL/browser-gateway HTTP test passed: cookie attributes, CSRF,
+      rotation/reuse, protected updates, revocation and logout.
+- [x] Synthetic HTTP-test account and data removed afterwards.
+- [x] Mobile and desktop sign-in page visually inspected in the working browser.
+- [x] Browser verified generic invalid-login feedback, password-field clearing
+      and unauthenticated portal redirection to sign-in.
+- [ ] Full signed-in browser interaction review: automatic approval review rejected
+      a further temporary admin account; explicit user approval is required.
+- [ ] Real owner account: the owner chooses its passphrase locally using the
+      documented hidden prompt. No default owner password was created.
+
+See [authentication design and staff operations](authentication-and-staff-portal.md).
+The local operator tool is now a legacy/maintenance option; routine enquiry work
+can use the authenticated portal once actual staff accounts are issued.
 
 ## Next milestones
 
 1. Complete browser review and academy content/launch prerequisites.
-2. Authentication and staff portal: explain browser token storage first, then
-   implement JWT sessions, revocation, RBAC and verified operator identity.
+2. Finish signed-in browser review, issue real staff accounts, and expand account
+   administration/profile management as required by the full authentication phase.
 3. Academy management.
 4. Match intelligence, deterministic analytics and reviewed AI reports.
 5. Notifications, security/quality work and AWS deployment.

@@ -58,6 +58,8 @@ export function SiteFooter() {
         <span>
           Website preview · Academy information awaiting approval ·{" "}
           <Link href="/privacy">Enquiry privacy</Link>
+          {" · "}
+          <Link href="/staff/login">Staff sign-in</Link>
         </span>
       </div>
     </footer>

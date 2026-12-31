@@ -1,6 +1,7 @@
 import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
+from uuid import UUID
 
 import jwt
 from argon2 import PasswordHasher
@@ -73,6 +74,9 @@ def decode_access(token: str):
         )
         if claims["type"] != "access":
             raise ValueError("Wrong token type")
+        UUID(claims["sid"])
+        if not claims["sub"].isdigit() or int(claims["sub"]) < 1:
+            raise ValueError("Invalid subject")
         return claims
     except (jwt.PyJWTError, ValueError, TypeError):
         raise HTTPException(401, "Please sign in again.") from None

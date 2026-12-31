@@ -30,3 +30,15 @@ class EnquiryUpdate(BaseModel):
     status: Literal["new", "contacted", "trial_scheduled", "trial_completed", "closed"]
     note: str = Field(min_length=3, max_length=1000)
     version: int = Field(ge=1)
+
+
+class EnquirySearch(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    q: str = Field(default="", max_length=100)
+    status: (
+        Literal["new", "contacted", "trial_scheduled", "trial_completed", "closed"]
+        | None
+    ) = None
+    branch: Literal["Jogging Track, Savedi", "Wadia Park", "Not sure yet"] | None = None
+    page: int = Field(default=1, ge=1, le=10000)
+    limit: int = Field(default=20, ge=1, le=50)

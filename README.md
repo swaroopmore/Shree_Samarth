@@ -34,3 +34,8 @@ See [development progress](docs/progress.md), the
 The admission flow saves enquiries independently of player registration, returns
 a reference, and supports local staff follow-up with history. No public enquiry
 list is exposed and no external notifications are sent.
+
+Staff authentication and enquiry management are available at `/staff/login`.
+See [secure token storage and staff account setup](docs/authentication-and-staff-portal.md).
+Actual staff accounts use locally chosen passphrases; there is no public signup
+or default admin password.

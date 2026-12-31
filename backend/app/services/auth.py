@@ -103,11 +103,15 @@ def token_bundle(user: User, session: StaffSession, refresh: str, csrf: str):
 
 def login(db: Session, username: str, password: str):
     throttle_login(db, username)
-    user = db.scalar(select(User).where(User.username == username))
+    user = db.scalar(select(User).where(User.username == username).with_for_update())
     valid = verify_password(user.password_hash if user else None, password)
     if not valid or not user or not user.is_active:
+        audit(db, user.id if user else None, None, "login_failed")
+        db.commit()
         raise HTTPException(401, "Invalid username or password.")
     if not staff_allowed(user):
+        audit(db, user.id, None, "login_access_denied")
+        db.commit()
         raise HTTPException(
             403, "Staff enquiry access is not enabled for this account."
         )

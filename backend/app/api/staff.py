@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import csrf_staff, current_staff, require_staff_gateway
 from app.core.database import get_db
 from app.models import AdmissionEnquiry, EnquiryEvent
-from app.schemas.auth import EnquiryUpdate
+from app.schemas.auth import EnquirySearch, EnquiryUpdate
 from app.services.enquiry_management import EnquiryConflict, update_status
 
 router = APIRouter(
@@ -99,6 +99,24 @@ def listing(
         "page": page,
         "limit": limit,
     }
+
+
+@router.post("/search")
+def search(
+    payload: EnquirySearch,
+    db: Annotated[Session, Depends(get_db)],
+    staff: Annotated[tuple, Depends(csrf_staff)],
+):
+    # Keep contact-name/email search terms out of browser and access-log URLs.
+    return listing(
+        db=db,
+        staff=staff,
+        status=payload.status,
+        branch=payload.branch,
+        q=payload.q,
+        page=payload.page,
+        limit=payload.limit,
+    )
 
 
 @router.get("/{reference}")

@@ -77,10 +77,17 @@ and preserves the current form for retry. Restart both servers after changing
 environment variables. Keep the two gateway keys aligned. If port 8000 changes,
 update `BACKEND_URL` in `frontend/.env.local` locally.
 
-## Local staff follow-up
+## Staff follow-up
 
-Until the authentication milestone adds a staff portal, a trusted operator uses
-the local command-line tool. Access is controlled by operating-system and local
+The authenticated portal at `/staff/login` is now implemented. Use
+[the authentication setup and operations guide](authentication-and-staff-portal.md)
+to create actual staff accounts with hidden local passphrase prompts. Routine
+staff can search, view and update enquiries without server/database credentials.
+Admin and explicitly authorised coaches are checked by FastAPI on every request.
+
+### Legacy local maintenance tool
+
+The original local command-line tool remains for trusted maintenance. Access is controlled by operating-system and local
 database permissions; the `--actor` label records the operator's stated name,
 not a verified authenticated user identity. Do not expose this tool over HTTP
 or give untrusted staff server/database credentials as a substitute for RBAC.
@@ -136,8 +143,8 @@ counters to expire normally. No external messages are sent.
 - Obtain approved academy content, photos, branding and verified contact details.
 - Approve the enquiry privacy notice, retention period, deletion/request process
   and the person responsible for monitoring enquiries.
-- Replace local operator access with the authenticated staff portal before
-  granting routine staff access to personal data.
+- Issue individual staff portal accounts and restrict local operator/database
+  credentials to trusted maintainers before granting routine access to personal data.
 - Configure a real public origin, HTTPS, restricted backend networking, request
   timeouts, perimeter rate limiting, backups and operational monitoring.
 - Complete desktop/mobile visual and accessibility review in a working browser.
