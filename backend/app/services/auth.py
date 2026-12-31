@@ -24,6 +24,12 @@ from app.models.admissions import utc_now
 
 
 def staff_allowed(user: User) -> bool:
+    return user.is_active and bool(
+        {role.name for role in user.roles} & {"admin", "coach"}
+    )
+
+
+def enquiries_allowed(user: User) -> bool:
     roles = {role.name for role in user.roles}
     return user.is_active and (
         "admin" in roles or ("coach" in roles and user.can_manage_enquiries)
@@ -35,7 +41,8 @@ def user_info(user: User):
         "id": user.id,
         "username": user.username,
         "roles": sorted(role.name for role in user.roles),
-        "can_manage_enquiries": staff_allowed(user),
+        "can_manage_enquiries": enquiries_allowed(user),
+        "can_manage_academy": "admin" in {role.name for role in user.roles},
     }
 
 
@@ -112,9 +119,7 @@ def login(db: Session, username: str, password: str):
     if not staff_allowed(user):
         audit(db, user.id, None, "login_access_denied")
         db.commit()
-        raise HTTPException(
-            403, "Staff enquiry access is not enabled for this account."
-        )
+        raise HTTPException(403, "Staff access is not enabled for this account.")
     if password_hasher.check_needs_rehash(user.password_hash):
         user.password_hash = password_hasher.hash(password)
     session_id = str(uuid4())

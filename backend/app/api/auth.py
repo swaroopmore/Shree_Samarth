@@ -11,7 +11,14 @@ from app.core.security import decode_access, require_auth_config, same_digest
 from app.models import StaffSession, User
 from app.models.admissions import utc_now
 from app.schemas.auth import LoginInput, RefreshInput, RevokeInput
-from app.services.auth import audit, login, refresh_session, staff_allowed, user_info
+from app.services.auth import (
+    audit,
+    enquiries_allowed,
+    login,
+    refresh_session,
+    staff_allowed,
+    user_info,
+)
 
 
 def require_staff_gateway(x_staff_key: Annotated[str | None, Header()] = None):
@@ -52,9 +59,7 @@ def current_staff(
     if not user or not user.is_active:
         raise HTTPException(401, "Please sign in again.")
     if not staff_allowed(user):
-        raise HTTPException(
-            403, "Staff enquiry access is not enabled for this account."
-        )
+        raise HTTPException(403, "Staff access is not enabled for this account.")
     return user, session
 
 
@@ -64,6 +69,14 @@ def csrf_staff(
 ):
     if not x_csrf_token or not same_digest(x_csrf_token, staff[1].csrf_hash):
         raise HTTPException(403, "The session security check failed. Reload and retry.")
+    return staff
+
+
+def enquiry_staff(staff: Annotated[tuple, Depends(current_staff)]):
+    if not enquiries_allowed(staff[0]):
+        raise HTTPException(
+            403, "Staff enquiry access is not enabled for this account."
+        )
     return staff
 
 

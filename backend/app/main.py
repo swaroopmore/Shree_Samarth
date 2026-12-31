@@ -4,8 +4,9 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from app.api.academy import router as academy_router
 from app.api.admissions import router as admissions_router
 from app.api.auth import router as auth_router
 from app.api.staff import router as staff_router
@@ -21,7 +22,19 @@ app = FastAPI(
 app.include_router(admissions_router)
 app.include_router(auth_router)
 app.include_router(staff_router)
+app.include_router(academy_router)
 app.add_middleware(AdmissionRequestLimit)
+
+
+@app.exception_handler(IntegrityError)
+async def integrity_error(request: Request, exc: IntegrityError):
+    return JSONResponse(
+        status_code=409,
+        content={
+            "detail": "A duplicate code or related-record conflict occurred. Reload and retry."
+        },
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.exception_handler(SQLAlchemyError)

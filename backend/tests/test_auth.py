@@ -140,7 +140,13 @@ def test_invalid_credentials_are_generic_and_counted(auth):
 
 def test_staff_permissions(auth):
     client, _ = auth
-    assert login(client, "othercoach").status_code == 403
+    other = login(client, "othercoach")
+    assert other.status_code == 200
+    assert other.json()["user"]["can_manage_enquiries"] is False
+    assert (
+        client.get("/api/v1/staff/enquiries", headers=headers(other.json())).status_code
+        == 403
+    )
     assert login(client, "testplayer").status_code == 403
     tokens = login(client, "allowedcoach").json()
     assert (

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Project root directory: C:\Projects\SSCA
@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: SecretStr = SecretStr("")
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    PLAYER_ID_PREFIX: str = Field(default="SSCA", pattern=r"^[A-Z][A-Z0-9]{1,11}$")
+    PLAYER_ID_MIN_DIGITS: int = Field(default=3, ge=1, le=8)
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

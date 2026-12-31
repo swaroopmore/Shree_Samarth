@@ -114,9 +114,23 @@ export async function staffGateway(request: NextRequest, path: string) {
     "auth/sessions/revoke": ["POST"],
     enquiries: ["GET"],
     "enquiries/search": ["POST"],
+    "academy/overview": ["GET"],
+    "academy/branches": ["POST"],
+    "academy/seasons": ["POST"],
+    "academy/batches": ["POST"],
+    "academy/players": ["POST"],
+    "academy/players/search": ["POST"],
   };
   const methods = Object.hasOwn(allowed, path)
     ? allowed[path]
+    : /^academy\/(branches|seasons|batches)\/[1-9]\d*$/.test(path)
+      ? ["PATCH"]
+      : /^academy\/players\/[1-9]\d*$/.test(path)
+        ? ["GET", "PATCH"]
+        : /^academy\/players\/[1-9]\d*\/role$/.test(path)
+          ? ["POST"]
+          : /^academy\/players\/[1-9]\d*\/history$/.test(path)
+            ? ["GET"]
     : /^enquiries\/[0-9a-f-]{36}$/i.test(path)
       ? ["GET", "PATCH"]
       : null;
@@ -176,7 +190,7 @@ export async function staffGateway(request: NextRequest, path: string) {
       },
     );
     if (
-      ![200, 400, 401, 403, 404, 405, 409, 422, 429, 503].includes(
+      ![200, 201, 400, 401, 403, 404, 405, 409, 422, 429, 503].includes(
         upstream.status,
       )
     )

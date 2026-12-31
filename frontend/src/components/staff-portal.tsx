@@ -102,6 +102,10 @@ export function StaffPortal() {
     staffRequest<StaffUser>("auth/me")
       .then(async (info) => {
         if (!mounted) return;
+        if (!info.can_manage_enquiries) {
+          window.location.replace("/staff/academy");
+          return;
+        }
         setUser(info);
         const sequence = ++requestSequences.current.list;
         setLoading(true);

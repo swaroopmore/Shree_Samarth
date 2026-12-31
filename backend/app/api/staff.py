@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from app.api.auth import csrf_staff, current_staff, require_staff_gateway
+from app.api.auth import csrf_staff, enquiry_staff, require_staff_gateway
 from app.core.database import get_db
 from app.models import AdmissionEnquiry, EnquiryEvent
 from app.schemas.auth import EnquirySearch, EnquiryUpdate
@@ -14,7 +14,7 @@ from app.services.enquiry_management import EnquiryConflict, update_status
 router = APIRouter(
     prefix="/api/v1/staff/enquiries",
     tags=["Staff enquiries"],
-    dependencies=[Depends(require_staff_gateway)],
+    dependencies=[Depends(require_staff_gateway), Depends(enquiry_staff)],
 )
 
 
@@ -61,7 +61,7 @@ def details(db, item):
 @router.get("")
 def listing(
     db: Annotated[Session, Depends(get_db)],
-    staff: Annotated[tuple, Depends(current_staff)],
+    staff: Annotated[tuple, Depends(enquiry_staff)],
     status: Literal["new", "contacted", "trial_scheduled", "trial_completed", "closed"]
     | None = None,
     branch: Literal["Jogging Track, Savedi", "Wadia Park", "Not sure yet"]
@@ -123,7 +123,7 @@ def search(
 def detail(
     reference: UUID,
     db: Annotated[Session, Depends(get_db)],
-    staff: Annotated[tuple, Depends(current_staff)],
+    staff: Annotated[tuple, Depends(enquiry_staff)],
 ):
     item = db.get(AdmissionEnquiry, str(reference))
     if not item:

@@ -89,6 +89,7 @@ export type StaffUser = {
   username: string;
   roles: string[];
   can_manage_enquiries: boolean;
+  can_manage_academy: boolean;
 };
 export type EnquirySummary = {
   reference: string;
