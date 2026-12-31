@@ -70,8 +70,13 @@ notifications are sent, and no final admission approval rule is assumed.
 - [x] Mobile and desktop sign-in page visually inspected in the working browser.
 - [x] Browser verified generic invalid-login feedback, password-field clearing
       and unauthenticated portal redirection to sign-in.
-- [ ] Full signed-in browser interaction review: automatic approval review rejected
-      a further temporary admin account; explicit user approval is required.
+- [x] User approved the temporary admin browser fixture; completed signed-in
+      desktop/mobile review, filters, follow-ups, stale-edit recovery, pagination,
+      session renewal, revocation, logout and sign-out-everywhere checks.
+- [x] Fixed mobile detail/error focus, stale loading responses, singular count,
+      last-page recovery and logged-out cross-tab handling; rechecked in browser.
+- [x] Verified removal of the temporary admin, its sessions, audit records and
+      all 25 synthetic enquiries/history and identity-specific rate counters.
 - [ ] Real owner account: the owner chooses its passphrase locally using the
       documented hidden prompt. No default owner password was created.
 
@@ -82,7 +87,7 @@ can use the authenticated portal once actual staff accounts are issued.
 ## Next milestones
 
 1. Complete browser review and academy content/launch prerequisites.
-2. Finish signed-in browser review, issue real staff accounts, and expand account
+2. Issue real staff accounts with locally chosen passphrases, and expand account
    administration/profile management as required by the full authentication phase.
 3. Academy management.
 4. Match intelligence, deterministic analytics and reviewed AI reports.

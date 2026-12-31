@@ -70,18 +70,20 @@ and own-session management. The local account tool uses hidden password prompts.
 36 isolated tests, the production build and lint pass. A real MySQL HTTP test
 through the cookie gateway passed and removed its synthetic user/data afterwards.
 The browser is now available: mobile and desktop sign-in layouts were reviewed.
-A further request to create an admin fixture for signed-in UI testing was rejected
-by automatic approval review because it grants privileged database access without
-specific user approval for that account. No account was created by that rejected
-operation. That remaining browser test requires explicit approval.
+The user subsequently explicitly approved a temporary admin browser fixture.
+Signed-in desktop/mobile interaction, filtering, follow-ups, stale-edit protection,
+pagination, session renewal/revocation and cross-tab logout were checked. UI
+focus, stale-response handling, singular counts, last-page recovery and the
+logged-out search response were fixed and rechecked. The temporary admin and its
+25 synthetic enquiries, histories and sessions were removed and cleanup verified.
 
 See [the authentication design](authentication-and-staff-portal.md) for the current
 API inventory and setup; the baseline inventory above describes the prior milestone.
 
 The original browser attachment failure was resolved during the authentication
 milestone. Desktop/mobile sign-in layout, invalid-login handling and unauthenticated
-portal redirection were checked in the browser. Signed-in interaction still needs
-the specifically authorised fixture noted above. Other public-page visual review
+portal redirection were checked in the browser. Signed-in staff review is now
+complete as documented above. Other public-page visual review
 is not claimed complete. HTTP checks do not replace visual review.
 
 Academy assets, contacts, schedules, programme details, fees and approval rules

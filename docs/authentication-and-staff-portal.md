@@ -185,12 +185,13 @@ cookie headers, CSRF/origin failures, MySQL follow-up history, rotation/reuse,
 session revocation and logout, and removes its own synthetic data. Credentials
 and token values are not printed. It never sends email or external messages.
 
-The completed HTTP integration check passed and removed its account. A later
-request for a separate signed-in browser fixture was rejected by automatic
-approval review because it would grant a new account admin access to local
-enquiries without account-specific user approval. That fixture was not created.
-The sign-in layout, invalid-login feedback, password clearing and unauthenticated
-redirect were verified in the browser without granting any further access.
+The HTTP integration check passed and removed its own account. The user then
+explicitly approved a separate temporary admin for signed-in browser review.
+That review covered desktop/mobile layout, combined filters, follow-up history,
+stale-edit conflicts, pagination and last-page recovery, automatic renewal,
+session revocation, logout and cross-tab sign-out everywhere. The temporary admin
+and all its synthetic records were removed and cleanup verified in MySQL.
+See [browser verification evidence](staff-browser-verification.md) for details.
 
 ## References checked
 
