@@ -20,6 +20,7 @@ from app.core.security import (
     verify_password,
 )
 from app.models import AuthEvent, AuthRateBucket, StaffSession, UsedRefreshToken, User
+from app.models.academy import Player
 from app.models.admissions import utc_now
 
 
@@ -29,10 +30,33 @@ def staff_allowed(user: User) -> bool:
     )
 
 
+def player_for(db, user):
+    if (
+        not user
+        or not user.is_active
+        or {role.name for role in user.roles} != {"player"}
+    ):
+        return None
+    return db.scalar(
+        select(Player).where(Player.user_id == user.id, Player.status == "active")
+    )
+
+
+def portal_allowed(db, user, realm):
+    return staff_allowed(user) if realm == "staff" else player_for(db, user) is not None
+
+
 def enquiries_allowed(user: User) -> bool:
     roles = {role.name for role in user.roles}
     return user.is_active and (
         "admin" in roles or ("coach" in roles and user.can_manage_enquiries)
+    )
+
+
+def fees_allowed(user: User) -> bool:
+    roles = {role.name for role in user.roles}
+    return user.is_active and (
+        "admin" in roles or ("coach" in roles and user.can_manage_fees)
     )
 
 
@@ -43,6 +67,7 @@ def user_info(user: User):
         "roles": sorted(role.name for role in user.roles),
         "can_manage_enquiries": enquiries_allowed(user),
         "can_manage_academy": "admin" in {role.name for role in user.roles},
+        "can_manage_fees": fees_allowed(user),
     }
 
 
@@ -99,27 +124,29 @@ def throttle_login(db: Session, username: str):
 def token_bundle(user: User, session: StaffSession, refresh: str, csrf: str):
     remaining = max(0, int((session.expires_at - utc_now()).total_seconds()))
     return {
-        "access_token": access_token(user.id, session.id),
+        "access_token": access_token(user.id, session.id, session.realm),
         "refresh_token": refresh,
         "csrf_token": csrf,
         "access_max_age": settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         "refresh_max_age": remaining,
-        "user": user_info(user),
+        "user": user_info(user)
+        if session.realm == "staff"
+        else {"username": user.username},
     }
 
 
-def login(db: Session, username: str, password: str):
-    throttle_login(db, username)
+def login(db: Session, username: str, password: str, realm: str = "staff"):
+    throttle_login(db, username if realm == "staff" else f"player:{username}")
     user = db.scalar(select(User).where(User.username == username).with_for_update())
     valid = verify_password(user.password_hash if user else None, password)
     if not valid or not user or not user.is_active:
         audit(db, user.id if user else None, None, "login_failed")
         db.commit()
         raise HTTPException(401, "Invalid username or password.")
-    if not staff_allowed(user):
+    if not portal_allowed(db, user, realm):
         audit(db, user.id, None, "login_access_denied")
         db.commit()
-        raise HTTPException(403, "Staff access is not enabled for this account.")
+        raise HTTPException(403, "This account does not have access to this portal.")
     if password_hasher.check_needs_rehash(user.password_hash):
         user.password_hash = password_hasher.hash(password)
     session_id = str(uuid4())
@@ -128,6 +155,7 @@ def login(db: Session, username: str, password: str):
     session = StaffSession(
         id=session_id,
         user_id=user.id,
+        realm=realm,
         refresh_hash=digest(refresh),
         csrf_hash=digest(csrf),
         expires_at=utc_now() + timedelta(days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS),
@@ -138,7 +166,9 @@ def login(db: Session, username: str, password: str):
     return token_bundle(user, session, refresh, csrf)
 
 
-def refresh_session(db: Session, token: str, csrf: str, logout: bool = False):
+def refresh_session(
+    db: Session, token: str, csrf: str, logout: bool = False, realm: str = "staff"
+):
     try:
         session_id = str(UUID(token.split(".", 1)[0]))
     except (ValueError, AttributeError):
@@ -146,10 +176,15 @@ def refresh_session(db: Session, token: str, csrf: str, logout: bool = False):
     session = db.scalar(
         select(StaffSession).where(StaffSession.id == session_id).with_for_update()
     )
-    if not session or session.revoked_at or session.expires_at <= utc_now():
+    if (
+        not session
+        or session.realm != realm
+        or session.revoked_at
+        or session.expires_at <= utc_now()
+    ):
         raise HTTPException(401, "Please sign in again.")
     user = db.get(User, session.user_id)
-    if not user or not staff_allowed(user):
+    if not user or not portal_allowed(db, user, realm):
         session.revoked_at = utc_now()
         audit(db, session.user_id, session.id, "access_disabled")
         db.commit()

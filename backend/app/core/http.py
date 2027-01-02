@@ -11,6 +11,7 @@ class AdmissionRequestLimit:
         if scope["type"] != "http" or not (
             scope["path"] == "/api/v1/admissions/enquiries"
             or scope["path"].startswith("/api/v1/staff/")
+            or scope["path"].startswith("/api/v1/player/")
         ):
             return await self.app(scope, receive, send)
 
@@ -39,7 +40,7 @@ class AdmissionRequestLimit:
             size += len(chunk)
             if size > 8192:
                 return await JSONResponse(
-                    status_code=413, content={"detail": "Enquiry is too large."}
+                    status_code=413, content={"detail": "Request is too large."}
                 )(scope, receive, no_store)
             chunks.append(chunk)
             if not message.get("more_body", False):

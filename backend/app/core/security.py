@@ -43,7 +43,7 @@ def require_auth_config():
         raise HTTPException(503, "Staff session configuration is unavailable.")
 
 
-def access_token(user_id: int, session_id: str) -> str:
+def access_token(user_id: int, session_id: str, realm: str = "staff") -> str:
     require_auth_config()
     now = datetime.now(UTC)
     return jwt.encode(
@@ -54,14 +54,14 @@ def access_token(user_id: int, session_id: str) -> str:
             "iat": now,
             "exp": now + timedelta(minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES),
             "iss": "ssca-api",
-            "aud": "ssca-staff",
+            "aud": f"ssca-{realm}",
         },
         settings.JWT_SECRET_KEY.get_secret_value(),
         algorithm="HS256",
     )
 
 
-def decode_access(token: str):
+def decode_access(token: str, realm: str = "staff"):
     require_auth_config()
     try:
         claims = jwt.decode(
@@ -69,7 +69,7 @@ def decode_access(token: str):
             settings.JWT_SECRET_KEY.get_secret_value(),
             algorithms=["HS256"],
             issuer="ssca-api",
-            audience="ssca-staff",
+            audience=f"ssca-{realm}",
             options={"require": ["sub", "sid", "type", "iat", "exp", "iss", "aud"]},
         )
         if claims["type"] != "access":

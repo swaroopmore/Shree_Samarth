@@ -159,6 +159,7 @@ def update_season(
         .join(Batch, Player.batch_id == Batch.id)
         .where(Batch.season_id == identity)
         .limit(1)
+        .with_for_update(read=True)
     ):
         raise HTTPException(
             409,
@@ -205,6 +206,7 @@ def update_batch(
         raise HTTPException(404, "Batch not found.")
     locked(db, Branch, existing.branch_id)
     item = locked(db, Batch, identity)
+    locked(db, Season, item.season_id)
     version(item, payload.version)
     replace_batch_details(db, item, payload)
     item.version += 1
@@ -328,6 +330,10 @@ def update_player(
             setattr(item, key, value)
     item.version += 1
     item.updated_at = utc_now()
+    if "status" in changes and item.status == "inactive" and item.user_id:
+        from app.services.player_accounts import revoke, revoke_invitations
+        revoke(db, item.user_id)
+        revoke_invitations(db, item.id)
     event(db, staff[0], "player", item.id, "profile_updated", changes)
     commit(db)
     return player_info(db, item, detailed=True)

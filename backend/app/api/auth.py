@@ -50,6 +50,7 @@ def current_staff(
     session = db.get(StaffSession, claims["sid"])
     if (
         not session
+        or session.realm != "staff"
         or session.revoked_at
         or session.expires_at <= utc_now()
         or str(session.user_id) != claims["sub"]
@@ -117,6 +118,7 @@ def sessions(
         select(StaffSession)
         .where(
             StaffSession.user_id == staff[0].id,
+            StaffSession.realm == "staff",
             StaffSession.revoked_at.is_(None),
             StaffSession.expires_at > utc_now(),
         )
@@ -141,7 +143,11 @@ def revoke(
 ):
     query = (
         select(StaffSession)
-        .where(StaffSession.user_id == staff[0].id, StaffSession.revoked_at.is_(None))
+        .where(
+            StaffSession.user_id == staff[0].id,
+            StaffSession.realm == "staff",
+            StaffSession.revoked_at.is_(None),
+        )
         .with_for_update()
     )
     if payload.session_id:

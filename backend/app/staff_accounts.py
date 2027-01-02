@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from app.core.database import SessionLocal
 from app.core.security import password_hasher
-from app.models import Role, StaffSession, User
+from app.models import Role, StaffSession, User, PlayerInvitation
 from app.models.admissions import utc_now
 from app.services.auth import audit
 
@@ -19,7 +19,14 @@ def set_password(user: User, password: str):
     user.password_hash = password_hasher.hash(password)
 
 
-def create_staff(db, username: str, password: str, role: str, enquiries: bool = False):
+def create_staff(
+    db,
+    username: str,
+    password: str,
+    role: str,
+    enquiries: bool = False,
+    fees: bool = False,
+):
     username = username.lower()
     if not re.fullmatch(r"[a-z0-9._-]{3,50}", username) or role not in (
         "admin",
@@ -32,7 +39,12 @@ def create_staff(db, username: str, password: str, role: str, enquiries: bool = 
         raise ValueError(
             "That username already exists; existing accounts were not modified."
         )
-    user = User(username=username, is_active=True, can_manage_enquiries=enquiries)
+    user = User(
+        username=username,
+        is_active=True,
+        can_manage_enquiries=enquiries,
+        can_manage_fees=fees,
+    )
     set_password(user, password)
     role_record = db.scalar(select(Role).where(Role.name == role))
     if not role_record:
@@ -47,6 +59,8 @@ def create_staff(db, username: str, password: str, role: str, enquiries: bool = 
 
 
 def revoke_user_sessions(db, user: User, action="local_sessions_revoked"):
+    for invitation in db.scalars(select(PlayerInvitation).where(PlayerInvitation.user_id == user.id, PlayerInvitation.used_at.is_(None), PlayerInvitation.revoked_at.is_(None)).with_for_update()):
+        invitation.revoked_at = utc_now()
     rows = db.scalars(
         select(StaffSession)
         .where(StaffSession.user_id == user.id, StaffSession.revoked_at.is_(None))
@@ -66,12 +80,20 @@ def main():
     create.add_argument(
         "--enquiries", action="store_true", help="Explicit enquiry access for a coach"
     )
+    create.add_argument(
+        "--fees",
+        action="store_true",
+        help="Explicit fee read/update access for a coach",
+    )
     for name in ("reset-password", "deactivate", "activate", "revoke-sessions"):
         command = sub.add_parser(name)
         command.add_argument("--username", required=True)
     permissions = sub.add_parser("enquiry-access")
     permissions.add_argument("--username", required=True)
     permissions.add_argument("--allow", choices=("yes", "no"), required=True)
+    fee_permissions = sub.add_parser("fee-access")
+    fee_permissions.add_argument("--username", required=True)
+    fee_permissions.add_argument("--allow", choices=("yes", "no"), required=True)
     args = parser.parse_args()
     with SessionLocal() as db:
         try:
@@ -82,7 +104,9 @@ def main():
                 if password != getpass.getpass("Repeat passphrase: "):
                     raise ValueError("Passphrases did not match.")
             if args.command == "create":
-                create_staff(db, args.username, password, args.role, args.enquiries)
+                create_staff(
+                    db, args.username, password, args.role, args.enquiries, args.fees
+                )
             else:
                 user = db.scalar(
                     select(User)
@@ -97,6 +121,12 @@ def main():
                     user.is_active = args.command == "activate"
                 elif args.command == "enquiry-access":
                     user.can_manage_enquiries = args.allow == "yes"
+                elif args.command == "fee-access":
+                    if "coach" not in {role.name for role in user.roles}:
+                        raise ValueError(
+                            "Delegated fee access applies to coach accounts."
+                        )
+                    user.can_manage_fees = args.allow == "yes"
                 revoke_user_sessions(
                     db, user, f"local_{args.command.replace('-', '_')}"
                 )

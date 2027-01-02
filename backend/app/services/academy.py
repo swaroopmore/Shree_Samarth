@@ -154,7 +154,9 @@ def replace_batch_details(db, item, payload):
         setattr(item, key, getattr(payload, key))
     season = db.get(Season, item.season_id)
     for dob in db.scalars(
-        select(Player.date_of_birth).where(Player.batch_id == item.id)
+        select(Player.date_of_birth)
+        .where(Player.batch_id == item.id)
+        .with_for_update(read=True)
     ):
         try:
             eligible(dob, item, season)

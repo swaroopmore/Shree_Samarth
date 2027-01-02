@@ -9,6 +9,9 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.api.academy import router as academy_router
 from app.api.admissions import router as admissions_router
 from app.api.auth import router as auth_router
+from app.api.operations import router as operations_router
+from app.api.player_accounts import router as player_accounts_router
+from app.api.player_portal import router as player_portal_router
 from app.api.staff import router as staff_router
 from app.core.config import settings
 from app.core.database import engine
@@ -23,6 +26,9 @@ app.include_router(admissions_router)
 app.include_router(auth_router)
 app.include_router(staff_router)
 app.include_router(academy_router)
+app.include_router(operations_router)
+app.include_router(player_portal_router)
+app.include_router(player_accounts_router)
 app.add_middleware(AdmissionRequestLimit)
 
 
