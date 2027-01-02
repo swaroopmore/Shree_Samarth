@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from app.core.database import SessionLocal
 from app.core.security import password_hasher
-from app.models import Role, StaffSession, User, PlayerInvitation
+from app.models import PlayerInvitation, Role, StaffSession, User
 from app.models.admissions import utc_now
 from app.services.auth import audit
 
@@ -59,7 +59,15 @@ def create_staff(
 
 
 def revoke_user_sessions(db, user: User, action="local_sessions_revoked"):
-    for invitation in db.scalars(select(PlayerInvitation).where(PlayerInvitation.user_id == user.id, PlayerInvitation.used_at.is_(None), PlayerInvitation.revoked_at.is_(None)).with_for_update()):
+    for invitation in db.scalars(
+        select(PlayerInvitation)
+        .where(
+            PlayerInvitation.user_id == user.id,
+            PlayerInvitation.used_at.is_(None),
+            PlayerInvitation.revoked_at.is_(None),
+        )
+        .with_for_update()
+    ):
         invitation.revoked_at = utc_now()
     rows = db.scalars(
         select(StaffSession)

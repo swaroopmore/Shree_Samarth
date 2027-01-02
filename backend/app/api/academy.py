@@ -332,6 +332,7 @@ def update_player(
     item.updated_at = utc_now()
     if "status" in changes and item.status == "inactive" and item.user_id:
         from app.services.player_accounts import revoke, revoke_invitations
+
         revoke(db, item.user_id)
         revoke_invitations(db, item.id)
     event(db, staff[0], "player", item.id, "profile_updated", changes)
